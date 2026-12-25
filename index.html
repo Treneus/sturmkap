@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Sturmkap</title>
+<meta name="claude:search" content="Sturmkap ist ein 3D-Parkourspiel in einer offenen, futuristischen Großstadt, spielbar im Browser. Aus der Egoperspektive klettert man über Feuertreppen, Leitern, Dächer, Stege und Kräne, schwingt am Seil durch die Straßen, rennt an Wänden entlang, betritt Häuser, klaut Autos, öffnet Container mit zufälligen Gegenständen, fährt auf der Magnetbahn mit und startet sechs Sender. Mit Passanten und Straßenverkehr. Abendlicht, Neonschilder, nasse Straßen mit Spiegelungen. Jump-and-Run, Open World, First-Person, Cyberpunk.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya+SC:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--fire:#e2521c;--ink:#f6f4f1;--bg:#0f1318}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#game,#game canvas{position:fixed;inset:0;display:block;touch-action:none}
+h1,h2{font-family:"Alegreya SC",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+p{margin:0}
+button,select{font:700 18px "Alegreya Sans",system-ui,sans-serif;min-height:48px;padding:10px 26px;border:0;border-radius:4px;background:#fff8ee;color:#2a1a10;cursor:pointer}
+button.go{background:var(--fire);color:#fff}button:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid #ffd34a;outline-offset:3px}
+.scr{position:fixed;inset:0;display:flex;padding:clamp(20px,5vw,72px);z-index:5;overflow:auto}
+#load{align-items:end;background:var(--bg);z-index:9}#load div{width:min(420px,100%)}#load h1{font-size:clamp(40px,7vw,72px);margin-bottom:14px}
+.track{height:4px;background:#ffffff2b;margin-top:14px}#lbar{height:100%;width:0;background:var(--fire);transition:width .3s}
+#title{align-items:end;background:linear-gradient(78deg,#0a0e13d9 0%,#0a0e1399 32%,#0a0e1300 62%)}
+.box{max-width:470px;display:grid;gap:18px}#title h1{font-size:clamp(52px,9vw,96px)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px;margin:0;font-size:16px}dt{font-weight:700}dd{margin:0}
+#pause,#win,#map{background:#0a0e13b8;align-items:center;justify-content:center}#pause h2,#win h2{font-size:44px}
+label{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:46px}label select{padding:8px 14px;min-height:44px}input[type=range]{width:170px;accent-color:var(--fire);height:44px}input[type=checkbox]{width:26px;height:26px;accent-color:var(--fire)}
+#map .in{display:grid;gap:14px;justify-items:center}#mapc{width:min(78vh,90vw);height:auto;border-radius:4px}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;text-shadow:0 1px 3px #000a,0 0 14px #0006}
+#comp{position:absolute;top:16px;left:50%;width:min(460px,56vw);height:30px;transform:translateX(-50%);border-bottom:2px solid #fff8ee99}
+#comp>*{position:absolute;left:50%;top:0}#comp span{width:12px;height:12px;top:9px;background:#fff8ee;transform-origin:center;border-radius:50%;box-shadow:0 0 0 2px #0005}#comp span.nx{background:#ffd34a;width:16px;height:16px;top:7px}#comp span.lit{background:var(--fire);width:8px;height:8px;top:11px}
+#dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fffb;box-shadow:0 0 2px #0008}
+#goal{position:absolute;top:54px;width:100%;text-align:center;font-weight:500}
+#stat{position:absolute;right:20px;top:14px;display:grid;gap:4px;justify-items:end;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+#fires{display:flex;gap:7px;height:22px;align-items:center}#fires i{width:12px;height:17px;border:2px solid #fff8ee;border-radius:2px}#fires i.lit{background:#35c4e8;border-color:#b8f0ff}
+#gs{display:flex;gap:8px;align-items:center}#gs::before{content:"";width:11px;height:17px;background:#ffab2e;clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%)}
+#dot.zip{width:12px;height:12px;margin:-6px;background:none;border:2px solid #8fe9ff;box-shadow:0 0 6px #35c4e8}
+#inv{position:absolute;left:18px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;max-width:min(640px,calc(100vw - 36px))}#inv button{pointer-events:auto;min-height:44px;padding:6px 14px 6px 6px;font-size:16px;background:#0a0e13b0;color:#fff;border-bottom:3px solid var(--c);display:flex;gap:9px;align-items:center}#inv b{background:var(--c);color:#14181d;border-radius:3px;min-width:26px;line-height:26px;text-align:center;text-shadow:none}
+#fx{position:absolute;left:18px;bottom:74px;display:grid;gap:7px;font-weight:700;font-size:16px;width:170px}#fx i{display:block;height:4px;margin-top:2px;transform-origin:0 0;border-radius:2px}
+#act{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);font-weight:700;font-size:20px;white-space:pre}#act.tacho{font-size:34px;font-variant-numeric:tabular-nums}
+#msg{position:absolute;left:50%;bottom:17%;width:min(620px,88vw);transform:translate(-50%,10px);text-align:center;opacity:0;transition:.45s}#msg.on{opacity:1;transform:translate(-50%,0)}#msgA{font:700 clamp(26px,4vw,38px)/1.1 "Alegreya SC",Georgia,serif}#msgB{font-size:19px}
+#stick{position:fixed;width:112px;height:112px;border-radius:50%;border:2px solid #fff8;opacity:0;z-index:4;pointer-events:none}#knob{position:absolute;inset:30px;border-radius:50%;background:#fff9}
+#touch{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px)}
+#touch button{position:fixed;z-index:4;min-height:0;padding:0;background:#0a0e1380;color:#fff;border:2px solid #fff9;border-radius:50%;touch-action:none;font-size:15px}#touch button.an{background:#35c4e8b0}
+#bJump{right:calc(22px + var(--r));bottom:calc(26px + var(--b));width:100px;height:100px;font-size:18px!important}#bSw{right:calc(136px + var(--r));bottom:calc(22px + var(--b));width:84px;height:84px}#bZip{right:calc(120px + var(--r));bottom:calc(118px + var(--b));width:68px;height:68px}#bUse{right:calc(30px + var(--r));bottom:calc(142px + var(--b));width:76px;height:76px;background:#e2521cc0!important}
+#touch .oben{top:calc(12px + var(--t));height:50px;width:56px;border-radius:12px;font-size:13px}#bMap{left:calc(12px + var(--l))}#bPause{left:calc(74px + var(--l))}#bView{left:calc(136px + var(--l))}#bBack{left:calc(198px + var(--l))}
+#touch.auto #bSw,#touch.auto #bZip{display:none}
+.touch body{touch-action:none}.touch #title,.touch #pause{touch-action:pan-y}.touch #comp{width:32vw}.touch #inv{left:calc(12px + env(safe-area-inset-left,0px));top:72px;flex-direction:column;max-height:150px;max-width:330px;align-content:start;gap:6px}.touch #inv button{font-size:14px;min-height:44px}.touch #fx{left:calc(12px + env(safe-area-inset-left,0px));top:226px}.touch #stat{right:calc(16px + env(safe-area-inset-right,0px))}.touch #act{bottom:5%}.touch #msg{bottom:24%;width:min(420px,46vw)}.touch #msgB{font-size:16px}
+@media(max-height:520px){#title{align-items:flex-start;padding:18px max(28px,env(safe-area-inset-left,0px))}#title h1{font-size:44px}.box{gap:10px;max-width:520px}dl{font-size:15px;gap:1px 16px}#pause .box{gap:4px}#pause h2,#win h2{font-size:30px}label{min-height:44px}#pause{align-items:flex-start;padding-block:12px}}
+@media(orientation:portrait){.touch #comp{top:78px;width:70vw}.touch #inv{top:150px}.touch #fx{top:310px}.touch #msg{width:88vw;bottom:44%}}
+@media(max-width:640px){#comp{top:78px;width:80vw}#goal{top:114px}#stat{font-size:17px;right:14px}}
+@media(prefers-reduced-motion:reduce){#msg,#lbar{transition:none}}
+</style>
+<script>if(window.STURMKAP_APP||matchMedia('(pointer: coarse)').matches)document.documentElement.classList.add('touch')</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<div id="game"></div>
+<div id="load" class="scr"><div><h1>Sturmkap</h1><p id="ltxt">Spiel wird geladen …</p><div class="track"><div id="lbar"></div></div></div></div>
+<div id="title" class="scr" hidden><div class="box"><h1>Sturmkap</h1><p>Das Netz der Stadt ist ausgefallen. Klettere über Gassen, Dächer, Brücken und Kräne zu den sechs Sendern und starte sie neu.</p>
+<div class="row"><button id="bStart" class="go">Spielen</button><button id="bNew" hidden>Neues Spiel</button></div>
+<dl id="keys"><dt>W A S D</dt><dd>Laufen, mit Umschalt rennen</dd><dt>Leertaste</dt><dd>Springen, an Kanten ziehst du dich hoch</dd><dt>Q</dt><dd>Oder rechte Maustaste: halten und am Seil schwingen</dd><dt>F</dt><dd>Zum Ziel im Fadenkreuz ziehen</dd><dt>Hochklettern</dt><dd>Rennend an eine Wand springen, W halten</dd><dt>Wandlauf</dt><dd>Rennend an eine Wand springen und weiterlaufen</dd><dt>Wandsprung</dt><dd>An der Wand noch einmal Leertaste</dd><dt>E</dt><dd>Container öffnen, Auto klauen, aussteigen</dd><dt>1 bis 5</dt><dd>Gegenstände aus Containern benutzen</dd><dt>Leitern</dt><dd>Darauf zulaufen, W hoch, S runter</dd><dt>Maus</dt><dd>Umsehen</dd><dt>V</dt><dd>Ansicht wechseln, auch im Auto</dd><dt>R</dt><dd>Zurück zum Kontrollpunkt</dd><dt>M</dt><dd>Karte</dd></dl></div></div>
+<div id="pause" class="scr" hidden><div class="box"><h2>Pause</h2><p id="pinfo"></p><div><label for="qual">Grafik<select id="qual"><option value="auto">Automatisch</option><option value="low">Niedrig</option><option value="mid">Mittel</option><option value="high">Hoch</option></select></label><label for="fov">Sichtfeld<input id="fov" type="range" min="58" max="92" step="1"></label><label for="bob">Kopfbewegung<input id="bob" type="checkbox"></label><label for="sens">Blickempfindlichkeit<input id="sens" type="range" min=".3" max="2.5" step=".1"></label><label for="snd">Ton<input id="snd" type="checkbox" checked></label></div><div class="row"><button id="bResume" class="go">Weiter</button><button id="bReset">Neu beginnen</button></div></div></div>
+<div id="map" class="scr" hidden><div class="in"><canvas id="mapc" width="1100" height="1100"></canvas><button id="bMapX">Karte schließen</button></div></div>
+<div id="win" class="scr" hidden><div class="box"><h2>Die Stadt ist wieder online</h2><p id="wtxt"></p><div class="row"><button id="bWin" class="go">Stadt weiter erkunden</button></div></div></div>
+<div id="hud" hidden><div id="dot"></div><div id="comp"></div><div id="goal"></div><div id="stat"><div id="fires"></div><div id="gs"><span id="gem"></span></div></div><div id="act"></div><div id="fx"></div><div id="inv"></div><div id="msg"><div id="msgA"></div><div id="msgB"></div></div></div>
+<div id="stick"><div id="knob"></div></div><div id="touch" hidden><button id="bJump">Sprung</button><button id="bSw">Seil</button><button id="bZip">Zug</button><button id="bUse" hidden>Auto</button><button id="bMap" class="oben">Karte</button><button id="bPause" class="oben">Pause</button><button id="bView" class="oben">Ansicht</button><button id="bBack" class="oben">Zurück</button></div>
+<script type="module" src="js/main.js"></script>
+</body></html>

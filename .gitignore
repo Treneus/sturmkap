@@ -1,0 +1,6 @@
+android-sdk/
+android/bau/
+*.apk
+*.idsig
+*.jks
+*.passwort

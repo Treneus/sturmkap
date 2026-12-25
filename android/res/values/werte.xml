@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="name">Sturmkap</string>
+  <color name="grund">#0F1318</color>
+  <style name="Spiel" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/grund</item>
+    <item name="android:statusBarColor">@color/grund</item>
+    <item name="android:navigationBarColor">@color/grund</item>
+  </style>
+</resources>
